@@ -1,1 +1,742 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Childhood Trauma</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, #35151f, #100d12 65%);
+  color: #dfd0c4;
+  font-family: "Hiragino Mincho ProN", YuMincho, serif;
+}
+
+main {
+  max-width: 560px;
+  margin: auto;
+  padding: 24px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+button {
+  font: inherit;
+  color: #dfd0c4;
+  background: #25151c;
+  border: 1px solid #80604e;
+  padding: 12px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #49232f;
+}
+
+button:focus-visible {
+  outline: 2px solid white;
+}
+
+h1, h2 {
+  text-align: center;
+  font-weight: 400;
+  letter-spacing: .15em;
+}
+
+h1 {
+  font-size: 30px;
+}
+
+p {
+  line-height: 2;
+}
+
+.subtitle {
+  text-align: center;
+  color: #bba5a5;
+  letter-spacing: 3px;
+}
+
+section {
+  border: 1px solid #715044;
+  padding: 24px;
+  margin: 24px 0;
+  background: #130e15cc;
+  box-shadow: inset 0 0 30px #000;
+}
+
+textarea {
+  width: 100%;
+  min-height: 180px;
+  background: #0e0b10;
+  color: #e9dcd3;
+  border: 1px solid #76565c;
+  padding: 14px;
+  font: inherit;
+  line-height: 1.8;
+  font-size: 16px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ornament {
+  text-align: center;
+  color: #aa8067;
+  letter-spacing: 8px;
+  margin-top: 30px;
+}
+
+svg {
+  display: block;
+  margin: 15px auto;
+  width: 140px;
+  height: 180px;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #a58c94;
+}
+
+.muted {
+  color: #bba5a5;
+  font-size: 13px;
+}
+
+.entry {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-top: 1px solid #60454b;
+  padding: 12px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  section {
+    animation: appear 1.5s ease;
+  }
+}
+
+@keyframes appear {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header>
+  <button id="music">♪ オルゴール</button>
+  <button id="exit">帰り道</button>
+</header>
+
+<div class="ornament">† ─── †</div>
+
+<h1>Childhood Trauma</h1>
+
+<p class="subtitle">― 幼少期の残響 ―</p>
+
+<svg viewBox="0 0 140 180"
+fill="none"
+stroke="#ad866b"
+stroke-width="1.5"
+aria-label="古い鳥籠">
+
+<circle cx="70" cy="12" r="7"/>
+
+<path d="
+M70 19V29
+M15 85Q15 30 70 30Q125 30 125 85V156H15Z
+M8 156H132V165H8Z
+M15 85H125
+M15 140H125
+M40 156V80Q40 45 70 30
+M100 156V80Q100 45 70 30
+M70 30V156
+M55 156V102H85V156
+"/>
+
+<circle cx="78" cy="129" r="2"/>
+
+</svg>
+
+<section id="panel"></section>
+
+<footer>
+† Childhood Trauma †
+<br><br>
+この作品は自己理解のための創作的な心理ワークです。
+<br>
+医学的な診断や治療を目的とするものではありません。
+<br>
+記憶を無理に思い出す必要はありません。
+</footer>
+
+</main>
+
+<script>
+
+const chapters = [
+
+[
+"第一章　檻",
+"幼い頃、言いたくても言えなかったことはありますか。",
+"思い出せる範囲で、当時の気持ちを書いてみましょう。"
+],
+
+[
+"第二章　人形",
+"誰かに愛されるために、自分の気持ちを隠したことはありますか。",
+"あの頃のあなたは、本当は何を望んでいましたか。"
+],
+
+[
+"第三章　鏡",
+"自分自身に厳しい言葉をかけてしまうことはありますか。",
+"その言葉は事実でしょうか。別の見方もあるでしょうか。"
+],
+
+[
+"第四章　遺された手紙",
+"幼いあなたに、今のあなたから手紙を書くとしたら。",
+"優しい言葉が浮かばなくても構いません。"
+],
+
+[
+"最終章　解錠",
+"今のあなたが、自分のためにできる小さなことは何でしょう。",
+"水を飲む、休む、誰かに話す。どんな小さなことでも構いません。"
+]
+
+];
+
+const panel = document.getElementById("panel");
+
+const storageKey = "childhood-cage-v1";
+
+let records = [];
+let index = 0;
+let drafts = Array(5).fill("");
+
+try {
+  records = JSON.parse(
+    localStorage.getItem(storageKey) || "[]"
+  );
+
+  if (!Array.isArray(records)) {
+    records = [];
+  }
+} catch(e) {
+  records = [];
+}
+
+function button(label, action) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.onclick = action;
+  return b;
+}
+
+function show(title, body) {
+  panel.replaceChildren();
+
+  const h = document.createElement("h2");
+  h.textContent = title;
+
+  const p = document.createElement("p");
+  p.textContent = body;
+
+  panel.append(h, p);
+}
+
+function actions(...buttons) {
+  const div = document.createElement("div");
+  div.className = "buttons";
+  div.append(...buttons);
+  panel.append(div);
+}
+
+function home() {
+
+  show(
+    "記憶の扉",
+    "大人になった私の中に、幼い私の声が残っている。今日は、その声に耳を傾けてみる。"
+  );
+
+  const p = document.createElement("p");
+  p.className = "muted";
+
+  p.textContent =
+    "音楽は任意です。記録は保存を選んだ場合のみ、このブラウザに残ります。共有端末での保存にはご注意ください。";
+
+  panel.append(p);
+
+  actions(
+
+    button("記憶の扉を開く", () => {
+      index = 0;
+      drafts = Array(5).fill("");
+      chapter();
+    }),
+
+    button("記憶の小箱", archive)
+
+  );
+}
+
+function chapter() {
+
+  const c = chapters[index];
+
+  show(c[0], c[1]);
+
+  const p = document.createElement("p");
+  p.textContent = c[2];
+  panel.append(p);
+
+  const t = document.createElement("textarea");
+
+  t.placeholder = "ここに、言葉を残す……";
+  t.setAttribute("aria-label", "あなたの気持ち");
+  t.value = drafts[index];
+
+  t.oninput = () => {
+    drafts[index] = t.value;
+  };
+
+  panel.append(t);
+
+  actions(
+
+    button("次の扉", next),
+
+    button("質問を飛ばす", () => {
+      drafts[index] = "";
+      next();
+    }),
+
+    button("前へ", () => {
+      if (index > 0) {
+        index--;
+        chapter();
+      } else {
+        ground();
+      }
+    })
+
+  );
+}
+
+function next() {
+
+  if (index < 4) {
+    index++;
+    chapter();
+  } else {
+    finish();
+  }
+
+}
+
+function ground() {
+
+  stopMusic();
+
+  show(
+    "帰り道",
+    "足の裏が床に触れている感覚を確かめてください。周囲に見えるものを三つ探し、今いる場所と今日の日付を確認しましょう。無理に続ける必要はありません。"
+  );
+
+  actions(
+
+    button("記録せず終了", () => {
+      drafts = Array(5).fill("");
+      home();
+    }),
+
+    button("記録の確認へ", finish)
+
+  );
+}
+
+function finish() {
+
+  stopMusic();
+
+  show(
+    "檻の外へ",
+    "ここは過去ではなく、今です。周囲を見渡し、足元を感じてください。今日、これ以上何かを思い出す必要はありません。"
+  );
+
+  actions(
+
+    button("記録を端末に保存", saveRecord),
+
+    button("𝕏 記憶の断片を共有", shareX),
+
+    button("記憶カードを保存", saveCard),
+
+    button("記録せず戻る", () => {
+      drafts = Array(5).fill("");
+      home();
+    })
+
+  );
+}
+
+function saveRecord() {
+
+  if (!drafts.some(s => s.trim())) {
+    alert("保存する文章がありません。");
+    return;
+  }
+
+  const updated = [
+
+    ...records,
+
+    {
+      date: new Date().toLocaleString("ja-JP"),
+      answers: [...drafts]
+    }
+
+  ];
+
+  try {
+
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(updated)
+    );
+
+    records = updated;
+    drafts = Array(5).fill("");
+
+    alert("記憶の小箱に保存しました。");
+
+  } catch(e) {
+
+    alert("保存できませんでした。");
+
+  }
+
+}
+
+function archive() {
+
+  show(
+    "記憶の小箱",
+    "この端末に残された、あなたの記憶。"
+  );
+
+  if (records.length === 0) {
+
+    const p = document.createElement("p");
+    p.textContent = "まだ記録はありません。";
+    panel.append(p);
+
+  }
+
+  records.forEach((record, i) => {
+
+    const div = document.createElement("div");
+    div.className = "entry";
+
+    div.textContent =
+      record.date + "\n\n" +
+      record.answers.map((answer, j) => {
+
+        return answer
+          ? chapters[j][0] + "\n" + answer
+          : "";
+
+      }).filter(Boolean).join("\n\n");
+
+    panel.append(div);
+
+    panel.append(
+
+      button("この記録を削除", () => {
+
+        if (!confirm("この記録を削除しますか？")) {
+          return;
+        }
+
+        const updated = records.filter(
+          (_, j) => j !== i
+        );
+
+        try {
+
+          localStorage.setItem(
+            storageKey,
+            JSON.stringify(updated)
+          );
+
+          records = updated;
+          archive();
+
+        } catch(e) {
+
+          alert("削除できませんでした。");
+
+        }
+
+      })
+
+    );
+
+  });
+
+  actions(button("戻る", home));
+
+}
+
+/* X共有機能 */
+
+function shareX() {
+
+  const text =
+    "今日は、幼い頃の私に耳を傾けました。\n\n" +
+    "Childhood Trauma ― 幼少期の残響 ―\n" +
+    "#ChildhoodTrauma";
+
+  const url = location.protocol.startsWith("http")
+    ? "\n" + location.href.split("#")[0]
+    : "";
+
+  window.open(
+
+    "https://twitter.com/intent/tweet?text=" +
+    encodeURIComponent(text + url),
+
+    "_blank",
+    "noopener"
+
+  );
+
+}
+
+/* 記憶カード画像生成 */
+
+function saveCard() {
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = 1080;
+  canvas.height = 1080;
+
+  const c = canvas.getContext("2d");
+
+  c.fillStyle = "#190e16";
+  c.fillRect(0, 0, 1080, 1080);
+
+  c.strokeStyle = "#ad866b";
+  c.lineWidth = 3;
+
+  c.strokeRect(45, 45, 990, 990);
+  c.strokeRect(60, 60, 960, 960);
+
+  c.fillStyle = "#dfd0c4";
+  c.textAlign = "center";
+
+  c.font = "64px serif";
+  c.fillText("Childhood Trauma", 540, 300);
+
+  c.font = "36px serif";
+  c.fillText("今日は、幼い頃の私に", 540, 510);
+  c.fillText("耳を傾けました。", 540, 580);
+
+  c.font = "28px serif";
+  c.fillText("― 幼少期の残響 ―", 540, 830);
+
+  canvas.toBlob(blob => {
+
+    if (!blob) return;
+
+    const a = document.createElement("a");
+
+    a.href = URL.createObjectURL(blob);
+    a.download = "childhood-trauma.png";
+
+    a.click();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+    }, 30000);
+
+  }, "image/png");
+
+}
+
+/* オリジナルオルゴール */
+
+let audio;
+let timer;
+let master;
+let playing = false;
+let starting = false;
+let step = 0;
+
+const melody = [
+
+  69, 76, 72, 71,
+  69, null, 64, 68,
+  71, 65, 64, null,
+  62, 69, 65, 64,
+  60, null, 64, 68,
+  71, 69, null, null
+
+];
+
+function playNote(midi) {
+
+  if (midi === null || !master) return;
+
+  const now = audio.currentTime;
+
+  const frequency =
+    440 * Math.pow(2, (midi - 69) / 12);
+
+  [1, 2.01, 3.99].forEach((ratio, i) => {
+
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+
+    oscillator.type = "sine";
+
+    oscillator.frequency.value =
+      frequency * ratio;
+
+    gain.gain.setValueAtTime(0.0001, now);
+
+    gain.gain.exponentialRampToValueAtTime(
+      [0.15, 0.035, 0.012][i],
+      now + 0.012
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      now + 1.8
+    );
+
+    oscillator.connect(gain);
+    gain.connect(master);
+
+    oscillator.start(now);
+    oscillator.stop(now + 1.9);
+
+  });
+
+}
+
+async function startMusic() {
+
+  if (playing || starting) return;
+
+  starting = true;
+
+  try {
+
+    audio = audio || new (
+      window.AudioContext ||
+      window.webkitAudioContext
+    )();
+
+    await audio.resume();
+
+    if (!starting) return;
+
+    master = audio.createGain();
+    master.gain.value = 0.5;
+
+    master.connect(audio.destination);
+
+    playing = true;
+    step = 0;
+
+    playNote(melody[step++]);
+
+    timer = setInterval(() => {
+
+      playNote(
+        melody[step++ % melody.length]
+      );
+
+    }, 520);
+
+    document.getElementById("music").textContent =
+      "♪ 消音する";
+
+  } catch(e) {
+
+    alert("音楽を再生できませんでした。");
+
+  } finally {
+
+    starting = false;
+
+  }
+
+}
+
+function stopMusic() {
+
+  starting = false;
+
+  clearInterval(timer);
+
+  if (master) {
+
+    master.gain.value = 0;
+    master.disconnect();
+    master = null;
+
+  }
+
+  playing = false;
+
+  document.getElementById("music").textContent =
+    "♪ オルゴール";
+
+}
+
+document.getElementById("music").onclick = () => {
+
+  if (playing || starting) {
+    stopMusic();
+  } else {
+    startMusic();
+  }
+
+};
+
+document.getElementById("exit").onclick = ground;
+
+home();
+
+</script>
+
+</body>
+</html>
